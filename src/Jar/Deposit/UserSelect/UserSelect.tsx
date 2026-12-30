@@ -1,42 +1,42 @@
-import {Select, SelectOption} from './Select';
-import {selectedUserId, setSelectedUserId} from '@/signals/send';
-import {UsersById, usersById} from '@/signals/store';
-import {Label} from './Label';
-import {Placeholder} from './Placeholder';
+import { selectedUserId, setSelectedUserId } from "@/signals/send";
+import { type UsersById, usersById } from "@/signals/store";
+import { Label } from "./Label";
+import { Placeholder } from "./Placeholder";
+import { Select, type SelectOption } from "./Select";
 
 export const UserSelect = () => {
-  const userToOption = (user: UsersById[string]) => {
-    return {
-      label: <Label user={user} />,
-      value: user.id,
-    };
-  };
+	const userToOption = (user: UsersById[string]) => {
+		return {
+			label: <Label user={user} />,
+			value: user.id,
+		};
+	};
 
-  // Can't memoize this, something seems to mutate the something in the options, making the references not match or something
-  const options = () => {
-    const map = usersById[0]()!;
+	// Can't memoize this, something seems to mutate the something in the options, making the references not match or something
+	const options = () => {
+		const map = usersById[0]()!;
 
-    return Object.values(map).map(userToOption);
-  };
+		return Object.values(map).map(userToOption);
+	};
 
-  const change = (next: SelectOption | null) => {
-    setSelectedUserId(next?.value);
-  };
+	const change = (next: SelectOption | null) => {
+		setSelectedUserId(next?.value);
+	};
 
-  const value = () => {
-    const userId = selectedUserId();
+	const value = () => {
+		const userId = selectedUserId();
 
-    return options().find((option) => {
-      return option.value === userId;
-    });
-  };
+		return options().find((option) => {
+			return option.value === userId;
+		});
+	};
 
-  return (
-    <Select
-      defaultValue={value()}
-      options={options()}
-      onChange={change}
-      placeholder={<Placeholder />}
-    />
-  );
+	return (
+		<Select
+			defaultValue={value()}
+			options={options()}
+			onChange={change}
+			placeholder={<Placeholder />}
+		/>
+	);
 };
