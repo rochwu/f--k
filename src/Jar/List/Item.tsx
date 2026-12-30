@@ -56,7 +56,7 @@ const iconSize = "32px";
 
 const iconProps: IconProps = {
 	size: iconSize, // The way Icon uses size doesn't really work with CSS vars
-	color: vars.delete,
+	color: vars.danger,
 };
 
 export const Item: Component<Props> = (props) => {
@@ -85,7 +85,7 @@ export const Item: Component<Props> = (props) => {
 	const style = () => {
 		if (unlocked()) {
 			return {
-				outline: `2px solid ${vars.delete}`,
+				outline: `2px solid ${vars.danger}`,
 			};
 		}
 	};

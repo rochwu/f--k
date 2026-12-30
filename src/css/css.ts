@@ -10,12 +10,14 @@ export const { vars, root } = createCssVars(
 			fontSize: "48px",
 		},
 		fontFamily: '"Parkinsans", sans-serif',
-		delete: "#DC143C",
+		danger: "#DC143C",
 		buttonSize: "44px", // iOS best practices
 	},
 	(base) => ({
 		interactive: {
 			hint: base.progress,
+			// Faded danger, for what can't be done yet
+			disabled: `color-mix(in srgb, ${base.danger} 50%, white)`,
 			selection: "black",
 			background: "white",
 		},

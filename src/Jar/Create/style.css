@@ -38,8 +38,8 @@
 }
 
 .text-field__input[data-invalid] {
-	border-color: hsl(0 72% 51%);
-	color: hsl(0 72% 51%);
+	border-color: var(--danger);
+	color: var(--danger);
 }
 
 .text-field__input::placeholder {
@@ -53,7 +53,7 @@
 }
 
 .text-field__error-message {
-	color: hsl(0 72% 51%);
+	color: var(--danger);
 	font-size: 12px;
 	user-select: none;
 }

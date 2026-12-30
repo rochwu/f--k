@@ -3,7 +3,9 @@ import {
 	IconCircleDashedCheck,
 	IconCircleDashedPlus,
 	IconCirclePlusFilled,
+	IconCloudOff,
 	IconDice6Filled,
+	IconLoader2,
 } from "@tabler/icons-solidjs";
 import { type Component, createSignal, Index } from "solid-js";
 import { styled } from "solid-styled-components";
@@ -16,6 +18,8 @@ import { save } from "./save";
 import { Text, type TextProps } from "./Text";
 
 type Props = {};
+
+type Status = "idle" | "saving" | "taken" | "failed";
 
 const Container = styled("div")({
 	display: "flex",
@@ -41,17 +45,16 @@ export const Create: Component<Props> = () => {
 	const [users, setUsers] = createSignal<string[]>(["", ""]);
 
 	const [jarName, setJarName] = createSignal(gen());
-	const [taken, setTaken] = createSignal(false);
-	const [saving, setSaving] = createSignal(false);
+	const [status, setStatus] = createSignal<Status>("idle");
 
 	const create = async () => {
-		if (!savable() || saving()) {
+		if (!savable() || status() === "saving") {
 			return;
 		}
 
 		const name = jarName();
 
-		setSaving(true);
+		setStatus("saving");
 
 		const result = await save({
 			jarName: name,
@@ -67,8 +70,14 @@ export const Create: Component<Props> = () => {
 			return;
 		}
 
-		setTaken(result === "taken" && name === jarName());
-		setSaving(false);
+		// Name could've changed while saving
+		setStatus(result === "taken" && name !== jarName() ? "idle" : result);
+	};
+
+	const clear = (...statuses: Status[]) => {
+		if (statuses.includes(status())) {
+			setStatus("idle");
+		}
 	};
 
 	const changeJarName: TextProps["onChange"] = (raw) => {
@@ -77,13 +86,13 @@ export const Create: Component<Props> = () => {
 
 		if (sanitized.match(/^[a-z0-9-]*$/)) {
 			setJarName(sanitized);
-			setTaken(false);
+			clear("taken", "failed");
 		}
 	};
 
 	const regen = () => {
 		setJarName(gen());
-		setTaken(false);
+		clear("taken", "failed");
 	};
 
 	const lastFilled = () => {
@@ -102,6 +111,25 @@ export const Create: Component<Props> = () => {
 		return !!jarName() && !!players[0].trim() && !!players[1].trim();
 	};
 
+	const saveIcon = () => {
+		if (status() === "saving") {
+			return { icon: IconLoader2, spin: true };
+		}
+
+		if (!savable()) {
+			return {
+				icon: IconCircleDashedCheck,
+				color: vars.interactive.disabled,
+			};
+		}
+
+		if (status() === "failed") {
+			return { icon: IconCloudOff, color: vars.danger };
+		}
+
+		return { icon: IconCircleCheckFilled };
+	};
+
 	return (
 		<Container>
 			<Row>
@@ -109,7 +137,7 @@ export const Create: Component<Props> = () => {
 					label={<JarNameLabel />}
 					value={jarName()}
 					onChange={changeJarName}
-					invalid={taken()}
+					invalid={status() === "taken"}
 					autofocus
 				/>
 			</Row>
@@ -117,10 +145,7 @@ export const Create: Component<Props> = () => {
 				<Hint />
 				<Flex>
 					<Button icon={IconDice6Filled} onPointerDown={regen} />
-					<Button
-						icon={savable() ? IconCircleCheckFilled : IconCircleDashedCheck}
-						onPointerDown={create}
-					/>
+					<Button {...saveIcon()} onPointerDown={create} />
 				</Flex>
 			</Row>
 			<Index each={users()}>
@@ -133,6 +158,7 @@ export const Create: Component<Props> = () => {
 								...previous.slice(index + 1),
 							];
 						});
+						clear("failed");
 					};
 
 					return (
@@ -154,6 +180,7 @@ export const Create: Component<Props> = () => {
 			<Row style={{ "justify-content": "end" }}>
 				<Button
 					icon={lastFilled() ? IconCirclePlusFilled : IconCircleDashedPlus}
+					color={lastFilled() ? undefined : vars.interactive.disabled}
 					onPointerDown={add}
 				/>
 			</Row>

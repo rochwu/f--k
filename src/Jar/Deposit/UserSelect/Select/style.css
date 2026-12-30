@@ -28,8 +28,8 @@
 }
 
 /* .select__trigger[data-invalid] {
-  border-color: hsl(0 72% 51%);
-  color: hsl(0 72% 51%);
+  border-color: var(--danger);
+  color: var(--danger);
 } */
 
 .select__value {
