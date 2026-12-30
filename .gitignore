@@ -1,6 +1,5 @@
 node_modules
 dist
-yarn-error.log
 emulator-data
 firebase-debug.log
 firestore-debug.log

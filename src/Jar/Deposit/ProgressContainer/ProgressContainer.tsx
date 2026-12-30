@@ -1,41 +1,41 @@
-import {JSXElement, type Component} from 'solid-js';
-import {styled} from 'solid-styled-components';
-import {vars} from '@/css';
-import {held} from '@/signals/send';
-import {holdTimeMs} from '@/constants';
+import type { Component, JSXElement } from "solid-js";
+import { styled } from "solid-styled-components";
+import { holdTimeMs } from "@/constants";
+import { vars } from "@/css";
+import { held } from "@/signals/send";
 
-const Container = styled('div')({
-  display: 'flex',
-  flexDirection: 'column',
-  position: 'relative',
+const Container = styled("div")({
+	display: "flex",
+	flexDirection: "column",
+	position: "relative",
 
-  height: '100%',
-  width: '100%',
+	height: "100%",
+	width: "100%",
 
-  padding: vars.gap,
-  boxSizing: 'border-box',
+	padding: vars.gap,
+	boxSizing: "border-box",
 
-  backgroundImage: `linear-gradient(to top, ${vars.progress} 50%, transparent 50%)`,
-  backgroundSize: '100% 200%',
+	backgroundImage: `linear-gradient(to top, ${vars.progress} 50%, transparent 50%)`,
+	backgroundSize: "100% 200%",
 });
 
 type Props = {
-  children: JSXElement;
+	children: JSXElement;
 };
 
 const style = () => {
-  if (held()) {
-    return {
-      'background-position-y': '100%',
-      transition: `background-position-y ${holdTimeMs}ms linear`,
-    };
-  }
+	if (held()) {
+		return {
+			"background-position-y": "100%",
+			transition: `background-position-y ${holdTimeMs}ms linear`,
+		};
+	}
 
-  return {
-    'background-position-y': '0%',
-  };
+	return {
+		"background-position-y": "0%",
+	};
 };
 
 export const ProgressContainer: Component<Props> = (props) => {
-  return <Container style={style()}>{props.children}</Container>;
+	return <Container style={style()}>{props.children}</Container>;
 };
