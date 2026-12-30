@@ -11,9 +11,12 @@ import {createResource, createSignal} from 'solid-js';
 import {db} from '@/firebase';
 import {setSelectedUserId} from './send';
 
-export const [jar] = createSignal(
-  new URL(window.location.href).searchParams.get('where') || '',
-);
+const params = new URL(window.location.href).searchParams;
+
+// `who` is not a jar, it preselects a user
+const param = ['what', 'where', 'ing'].find((word) => params.has(word));
+
+export const [jar] = createSignal(param ? params.get(param)! : '');
 
 export const jarRef = () => doc(db, 'jars', jar());
 
@@ -26,7 +29,7 @@ export type UsersById = Record<
   {ref: DocumentReference; id: string; data: User}
 >;
 
-export const usersById = createResource(async () => {
+export const usersById = createResource(jar, async () => {
   const usersById: UsersById = {};
 
   const users = await getDocs(collection(jarRef(), 'users'));
@@ -56,7 +59,7 @@ export type Entry = {
   ref: DocumentReference;
 };
 
-export const sortedEntries = createResource(async () => {
+export const sortedEntries = createResource(jar, async () => {
   const entries = await getDocs(
     query(collection(jarRef(), 'entries'), orderBy('created')),
   );

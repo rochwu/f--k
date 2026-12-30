@@ -3,6 +3,7 @@ import {styled} from 'solid-styled-components';
 import {GlobalStyles, vars} from './css';
 import {Jar} from './Jar';
 import {jar, sortedEntries, usersById} from './signals/store';
+import {Create} from './Jar/Create';
 
 const Background = styled('div')({
   // Needed when in big screen
@@ -13,6 +14,14 @@ const Background = styled('div')({
   height: '100dvh',
   width: '100dvw',
   backgroundColor: vars.background,
+});
+
+const Container = styled('div')({
+  // Small tablet
+  maxHeight: '900px',
+  maxWidth: '600px',
+  height: '100%',
+  width: '100%',
 });
 
 export const App: Component = () => {
@@ -30,9 +39,14 @@ export const App: Component = () => {
     <>
       <GlobalStyles />
       <Background>
-        <Show when={show()}>
-          <Jar />
-        </Show>
+        <Container>
+          <Show when={!jar()}>
+            <Create />
+          </Show>
+          <Show when={show()}>
+            <Jar />
+          </Show>
+        </Container>
       </Background>
     </>
   );

@@ -18,10 +18,6 @@ const Container = styled('div')({
   height: '100%',
   width: '100%',
   position: 'relative',
-
-  // Small tablet
-  maxHeight: '900px',
-  maxWidth: '600px',
 });
 
 export const Jar: Component = () => {
